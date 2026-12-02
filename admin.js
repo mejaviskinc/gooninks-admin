@@ -378,6 +378,9 @@ function events(){
  $('#closeEditor').addEventListener('click',()=>$('#editorDialog').close());
  $('#cancelEditor').addEventListener('click',()=>$('#editorDialog').close());
  $('#editorForm').addEventListener('submit',saveRow);
+ $('#formFields').addEventListener('change',e=>{const input=e.target.closest('input[type="file"][name^="upload_"]');if(!input)return;const preview=input.parentElement.querySelector('.gn-image-preview');const img=preview?.querySelector('img');const file=input.files?.[0];if(!preview||!img)return;if(!file){preview.hidden=true;img.removeAttribute('src');return}const url=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(url);img.src=url;preview.hidden=false});
+ $('#formFields').addEventListener('click',e=>{const remove=e.target.closest('.gn-image-preview-remove');if(!remove)return;const label=remove.closest('.upload-label');const input=label?.querySelector('input[type="file"]');const preview=label?.querySelector('.gn-image-preview');if(input)input.value='';if(preview){preview.hidden=true;preview.querySelector('img')?.removeAttribute('src')}});
+
 }
 
 
