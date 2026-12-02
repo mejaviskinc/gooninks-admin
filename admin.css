@@ -215,3 +215,13 @@ body{overflow-x:clip}
 .gn-shipping-line-gap{height:7px}
 @media(max-width:850px){.gn-order-card summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:16px}.gn-order-card summary>span:last-child{grid-column:2;justify-self:end}.gn-order-body{grid-template-columns:1fr;padding:17px;gap:22px}}
 @media(max-width:400px){.gn-order-card summary{grid-template-columns:1fr 1fr}.gn-order-card .pill{max-width:100%;word-break:break-word}.gn-order-more{font-size:10px}}
+
+/* Minimal image upload preview: photo with a single X control */
+.upload-label{position:relative}
+.gn-image-preview{position:relative;display:block;width:min(100%,420px);height:230px;margin-top:10px;background:#f0eee8;overflow:hidden;border-radius:8px}
+.gn-image-preview[hidden]{display:none}
+.gn-image-preview img{display:block;width:100%;height:100%;object-fit:contain}
+.gn-image-preview-remove{position:absolute;top:9px;right:9px;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#252a25;font-size:24px;line-height:1;box-shadow:0 2px 12px #0002;cursor:pointer}
+.gn-image-preview-remove:hover{background:#252a25;color:#fff}
+.gn-ad-status-toggle{min-width:92px;padding:7px 12px;border:1px solid #cbd4c7;border-radius:99px;background:#f3f6f1;color:#475b43;font:600 12px inherit;cursor:pointer}
+.gn-ad-status-toggle.is-off{background:#f5f2ef;color:#82766d;border-color:#ddd5ce}
