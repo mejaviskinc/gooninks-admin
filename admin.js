@@ -339,7 +339,8 @@ async function saveRow(e){e.preventDefault();const schema=schemas[currentView];c
  if(currentView==='inventory'&&(payload.sku.length<2||payload.sku.length>80))return notify('Kode produk wajib 2 sampai 80 karakter.',true);
  const save=$('#saveButton');save.disabled=true;save.textContent='Menyimpan…';try{
   for(const [name,,kind] of schema.fields){if(kind!=='image')continue;const file=fd.get('upload_'+name);if(file instanceof File&&file.size>0){if(file.size>5242880||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Foto harus JPG/PNG/WEBP dan maksimal 5 MB');const ext=file.type.split('/')[1].replace('jpeg','jpg');const path=currentView+'/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('gooninks-media').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;payload[name]=db.storage.from('gooninks-media').getPublicUrl(path).data.publicUrl}}
-  if(currentView==='carousel'&&!payload.image_url)throw Error('Unggah foto carousel terlebih dahulu.');\n  if(Object.prototype.hasOwnProperty.call(payload,'updated_at'))delete payload.updated_at; if(currentView!=='leads')payload.updated_at=new Date().toISOString();
+  if(currentView==='carousel'&&!payload.image_url)throw Error('Unggah foto carousel terlebih dahulu.');
+  if(Object.prototype.hasOwnProperty.call(payload,'updated_at'))delete payload.updated_at; if(currentView!=='leads')payload.updated_at=new Date().toISOString();
   let operation=editing?db.from(schema.table).update(payload).eq(schema.key,editing[schema.key]):db.from(schema.table).insert(payload);
   const {error}=await operation.select();if(error)throw error;$('#editorDialog').close();notify('Perubahan berhasil disimpan');await loadView(currentView);
  }catch(err){notify(err.message||'Gagal menyimpan',true)}finally{save.disabled=false;save.textContent='Simpan perubahan'}
