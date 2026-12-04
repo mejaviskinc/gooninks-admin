@@ -381,8 +381,16 @@ async function saveRow(e){e.preventDefault();const schema=schemas[currentView];c
   if(currentView==='carousel'&&!payload.image_url)throw Error('Unggah foto carousel terlebih dahulu.');
   if(Object.prototype.hasOwnProperty.call(payload,'updated_at'))delete payload.updated_at; if(currentView!=='leads')payload.updated_at=new Date().toISOString();
   if(currentView==='reels'&&!editing)payload.created_by=currentUser.id;
-  let operation=editing?db.from(schema.table).update(payload).eq(schema.key,editing[schema.key]):db.from(schema.table).insert(payload);
-  const oldVideoPath=editing?.storage_path||null;const videoBucket=currentView==='heroVideo'?'gooninks-hero-video':'gooninks-reels';
+  const heroExisting=currentView==='heroVideo'?(rows.find(r=>Number(r.id)===1)||null):null;
+  let operation;
+  if(currentView==='heroVideo'){
+   // Homepage hero is a singleton record (id=1). "Tambah" must replace it, not INSERT a duplicate id.
+   operation=db.from(schema.table).upsert(payload,{onConflict:'id'});
+  }else{
+   operation=editing?db.from(schema.table).update(payload).eq(schema.key,editing[schema.key]):db.from(schema.table).insert(payload);
+  }
+  const oldVideoPath=(editing?.storage_path||heroExisting?.storage_path||null);
+  const videoBucket=currentView==='heroVideo'?'gooninks-hero-video':'gooninks-reels';
   const {error}=await operation.select();if(error)throw error;videoSaved=true;
   if(uploadedVideoPath&&oldVideoPath&&oldVideoPath!==uploadedVideoPath){const {error:removeError}=await db.storage.from(videoBucket).remove([oldVideoPath]);if(removeError)console.warn('Old GoO Ninks video cleanup:',removeError.message)}
   $('#editorDialog').close();notify('Perubahan berhasil disimpan');await loadView(currentView);
