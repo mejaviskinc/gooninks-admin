@@ -378,8 +378,8 @@ async function saveRow(e){e.preventDefault();const schema=schemas[currentView];c
   }
   if(currentView==='carousel'&&!payload.image_url)throw Error('Unggah foto carousel terlebih dahulu.');
   if(Object.prototype.hasOwnProperty.call(payload,'updated_at'))delete payload.updated_at; if(currentView!=='leads')payload.updated_at=new Date().toISOString();
-  let operation=editing?db.from(schema.table).update(payload).eq(schema.key,editing[schema.key]):db.from(schema.table).insert(payload);
   if(currentView==='reels'&&!editing)payload.created_by=currentUser.id;
+  let operation=editing?db.from(schema.table).update(payload).eq(schema.key,editing[schema.key]):db.from(schema.table).insert(payload);
   const oldVideoPath=editing?.storage_path||null;
   const {error}=await operation.select();if(error)throw error;videoSaved=true;
   if(uploadedVideoPath&&oldVideoPath&&oldVideoPath!==uploadedVideoPath){const {error:removeError}=await db.storage.from('gooninks-reels').remove([oldVideoPath]);if(removeError)console.warn('Old GoO Ninks video cleanup:',removeError.message)}
